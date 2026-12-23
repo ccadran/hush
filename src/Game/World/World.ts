@@ -15,6 +15,7 @@ import Doors from "../Interactables/Doors";
 import AcousticOcclusion from "../Audio/AcousticOcclusion";
 import GameAudio from "../Audio/GameAudio";
 import SensesOverlay from "../../UI/SensesOverlay";
+import Hint from "../../UI/Hint";
 import type Resources from "../../Utils/Resources";
 import BalancingDebug from "./BalancingDebug";
 import MadnessDebug from "./MadnessDebug";
@@ -45,6 +46,7 @@ export default class World {
   gameAudio: GameAudio;
   sensesOverlay: SensesOverlay;
   exitCorridor: ExitCorridor;
+  private hint = new Hint();
   private balancingDebug: BalancingDebug;
   private madnessDebug: MadnessDebug;
   private acousticsFolder: FolderApi | null = null;
@@ -164,6 +166,9 @@ export default class World {
       const result = this.doors.use(targetId, itemId, this.player.position);
       if (result === "unlocked") this.player.consumeHeldItem();
       this.exitCorridor.onDoorUsed(targetId, result);
+      if (result === "locked") {
+        this.hint.show("The door is locked. The key is missing.");
+      }
     });
   }
 
@@ -187,6 +192,7 @@ export default class World {
   }
 
   public reset(): void {
+    this.hint.hide();
     this.exitCorridor.reset();
     this.doors.reset();
     this.player.reset();
@@ -248,6 +254,7 @@ export default class World {
     this.nanny.destroy();
     this.gameAudio.destroy();
     this.sensesOverlay.destroy();
+    this.hint.destroy();
     this.senses.destroy();
     this.tvScreen.destroy();
     this.houseLights.destroy();

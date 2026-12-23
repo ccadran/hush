@@ -242,6 +242,12 @@ export default class Door extends EventEmitter<{
     return "opened";
   }
 
+  // Locks (or unlocks for good, with null) a door at run time; reset() keeps it
+  public setLockedBy(keyId: string | null): void {
+    this.lockedBy = keyId;
+    this.isLocked = keyId !== null;
+  }
+
   public reset(): void {
     this.tween?.kill();
     this.tween = null;

@@ -66,6 +66,8 @@ export default class Player extends EventEmitter<{
   public pitch = 0;
   public heldItem: string | null = null;
   public enabled = true;
+  // Scripted wait (the tutorial): the body stays where it is, the senses and buttons still work
+  public frozen = false;
   public sneaking = false;
   public stepLoudness = 1;
   // What the last footstep landed on: the stairs are the only sloped floor
@@ -196,7 +198,18 @@ export default class Player extends EventEmitter<{
     return this.cellarLadder?.containsHeight(y) ?? false;
   }
 
+  // A key that has no use this run (the tutorial's) is hidden and can't be grabbed; reset() shows
+  // every key again, so call this after it
+  public setGrabbableEnabled(id: string, enabled: boolean): void {
+    for (const grabbable of this.grabbables) {
+      if (grabbable.id !== id) continue;
+      grabbable.taken = !enabled;
+      grabbable.object.visible = enabled;
+    }
+  }
+
   public reset(): void {
+    this.frozen = false;
     this.heldItem = null;
     this.sneaking = false;
     this.stepLoudness = 1;
@@ -256,7 +269,7 @@ export default class Player extends EventEmitter<{
   }
 
   public update(interact = true): void {
-    if (this.enabled) {
+    if (this.enabled && !this.frozen) {
       const delta = this.time.delta;
       this.updateLook(delta);
       const yBefore = this.position.y;
