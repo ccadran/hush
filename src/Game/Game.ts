@@ -7,11 +7,13 @@ import type Renderer from "../Experience/Renderer";
 import EventEmitter from "../Utils/EventEmitter";
 import Eyelids from "../UI/Eyelids";
 import LoadingScreen from "../UI/LoadingScreen";
+import KeyPrompt from "../UI/KeyPrompt";
 import ObjectiveBanner from "../UI/ObjectiveBanner";
 import Screens from "../UI/Screens";
 import TitleMenu from "../UI/TitleMenu";
 import preloadPage from "../UI/preloadPage";
 import World from "./World/World";
+import Tutorial from "./Tutorial/Tutorial";
 import WakeUpSequence from "./Sequences/WakeUpSequence";
 import DeathSequence from "./Sequences/DeathSequence";
 import CaptureSequence from "./Sequences/CaptureSequence";
@@ -46,6 +48,8 @@ export default class Game extends EventEmitter<{
   private time: Time;
   private leavingTitle = false;
   private objective: ObjectiveBanner;
+  private keyPrompt = new KeyPrompt();
+  private tutorial: Tutorial | null = null;
   // Only the run started from the title shows the objective, not the retries after a death
   private objectivePending = false;
   private titleMenu: TitleMenu;
@@ -102,6 +106,12 @@ export default class Game extends EventEmitter<{
       world.doors.get(typeof wakeUpDoor === "string" ? wakeUpDoor : "bedroom"),
       this.screens,
       new Eyelids()
+    );
+    this.tutorial = new Tutorial(
+      world,
+      world.doors.get(typeof wakeUpDoor === "string" ? wakeUpDoor : "bedroom"),
+      this.objective,
+      this.keyPrompt
     );
     this.death = new DeathSequence(this.screens);
     this.capture = new CaptureSequence(world.nanny, world.player, this.screens);
@@ -246,6 +256,8 @@ export default class Game extends EventEmitter<{
 
     this.leavingTitle = false;
     this.reset();
+    const tutorial = this.objectivePending && this.tutorial?.shouldRun();
+    if (tutorial) this.tutorial?.arm();
     world.player.enabled = false;
     this.setPhase("wakeUp");
     wakeUp.play(() => {
@@ -255,7 +267,8 @@ export default class Game extends EventEmitter<{
       this.setPhase("playing");
       if (this.objectivePending) {
         this.objectivePending = false;
-        this.objective.show();
+        if (tutorial) this.tutorial?.start();
+        else this.objective.show();
       }
     });
   }
@@ -292,6 +305,7 @@ export default class Game extends EventEmitter<{
     this.capture?.stop();
     this.objective.hide();
     this.world?.reset();
+    this.tutorial?.reset();
   }
 
   public update(): void {
@@ -306,6 +320,7 @@ export default class Game extends EventEmitter<{
         break;
       case "playing":
         this.world?.update();
+        this.tutorial?.update(this.time.delta);
         break;
       case "dying":
         this.capture?.update(this.time.delta);
@@ -328,6 +343,7 @@ export default class Game extends EventEmitter<{
     this.unsubscribeMenuNavigate();
     this.titleMenu.destroy();
     this.objective.destroy();
+    this.tutorial?.destroy();
     this.debugFolder?.dispose();
     this.world?.destroy();
     this.world = null;

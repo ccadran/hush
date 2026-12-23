@@ -53,6 +53,8 @@ body {
 html.is-preloading {
   #senses-overlay,
   #objective,
+  #key-prompt,
+  #hint,
   .screen {
     &,
     *,
@@ -441,6 +443,77 @@ $font-menu: "Spectral", serif;
 }
 .objective__text {
   font-size: 1.9vw;
+}
+// Tutorial: the key to press, bottom left (KeyPrompt). The cap presses itself slowly, transform only
+#key-prompt {
+  position: fixed;
+  left: 3vw;
+  bottom: 5vh;
+  display: flex;
+  align-items: center;
+  gap: 1.2vw;
+  color: $menu-ink;
+  font-family: $font-menu;
+  text-shadow: 0 0 0.8vw rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s;
+  }
+}
+.key-prompt__caps {
+  display: flex;
+  gap: 0.5vw;
+}
+.key-prompt__cap {
+  display: grid;
+  place-items: center;
+  min-width: 3.4vw;
+  height: 3.4vw;
+  padding: 0 0.8vw;
+  border: 1px solid rgba($menu-ink, 0.8);
+  border-radius: 0.5vw;
+  background: rgba(14, 11, 10, 0.8);
+  box-shadow:
+    0 0.25vw 0 rgba($menu-ink, 0.35),
+    0 0 1.2vw rgba(0, 0, 0, 0.8);
+  font-size: 1.7vw;
+  animation: key-press 1.6s ease-in-out infinite;
+}
+.key-prompt__label {
+  font-size: 1.3vw;
+  letter-spacing: 0.04em;
+}
+@keyframes key-press {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  70%,
+  80% {
+    transform: translateY(0.2vw);
+  }
+}
+// Short line near the bottom, above the sense icons (Hint)
+#hint {
+  position: fixed;
+  left: 50%;
+  bottom: 14vh;
+  translate: -50% 0;
+  color: $menu-ink;
+  font-family: $font-menu;
+  font-size: 1.5vw;
+  text-shadow: 0 0 0.8vw rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
 }
 #senses-overlay {
   position: fixed;

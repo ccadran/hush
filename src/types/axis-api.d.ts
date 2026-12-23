@@ -26,6 +26,8 @@ declare module "axis-api" {
   }
 
   interface Axis {
+    // Set by the cabinet's launcher once it has loaded the game, null on a computer
+    readonly ipcRenderer: unknown;
     readonly joystick1: AxisJoystick;
     readonly joystick2: AxisJoystick;
     getAlternativeController(name: string): AxisAlternativeController;
