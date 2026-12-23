@@ -280,6 +280,18 @@ def set_cellar():
     shader.inputs["Emission Strength"].default_value = .38
 
 
+def set_bedroom_key():
+    # The tutorial's key: on the upstairs desk at the back of the bedroom, on its writing top
+    # (3.62 m, measured with a ray cast on COL_bureau.001), a copy of the exit key
+    exit_key = OBJECTS["KEY_exit"]
+    key = exit_key.copy()
+    key.name = "KEY_bedroom"
+    # The desk's collection, not the exit key's (the cellar one: it would be tagged as cellar)
+    for collection in OBJECTS["COL_bureau.001"].users_collection:
+        collection.objects.link(key)
+    key.location = (4.72, -4.90, 3.63)
+
+
 def set_exit_corridor():
     # Beyond the exit door the art team's corridor ("Ending") is only a visible floor with a
     # radio at its far end: walk on it, stay between its sides, and keep the nanny inside
@@ -433,6 +445,7 @@ def main():
     set_upstairs()
     set_cellar()
     set_exit_corridor()
+    set_bedroom_key()
     prepare_furniture()
     set_lights()
     set_audio()
